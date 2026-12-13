@@ -11,7 +11,9 @@ def halaman_dekripsi():
     password = input("Masukkan Password: ")
     print("\nCiphertext dan password berhasil diterima.")
     input("\nTekan ENTER untuk kembali...")
+    menu_utama()
 
+def menu_utama(): 
     clear_screen()
     print("         SELAMAT DATANG!")
     print("   Program Enkripsi dan Dekripsi")
@@ -29,7 +31,14 @@ def halaman_dekripsi():
     elif pilihan == "2":
         halaman_dekripsi()
 
+    elif pilihan == "3":
+        print("Terima kasih telah menggunakan program!")
+
     else:
         print("Pilihan tidak valid!")
+        input("Tekan Enter untuk kembali")
+        menu_utama()
+
+menu_utama()
 
 
