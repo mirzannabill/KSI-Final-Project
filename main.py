@@ -1,22 +1,60 @@
 import os
 import base64
+import binascii
 from getpass import getpass
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+from cryptography.fernet import InvalidToken
 
 def clear_screen():
     os.system("cls" if os.name == "nt" else "clear")
 
+
 def halaman_dekripsi():
     clear_screen()
-    print("           DEKRIPSI PESAN")
-    print("----------------------------------")
-    ciphertext = input("\nMasukkan Ciphertext: ")
-    password = input("Masukkan Password: ")
-    print("\nCiphertext dan password berhasil diterima.")
+    print("========== DEKRIPSI PESAN ==========")
+
+    ciphertext = input("\nMasukkan Ciphertext:\n")
+    password = getpass("\nMasukkan Password:\n")
+
+    if not ciphertext or not password:
+        print("\nCiphertext dan password tidak boleh kosong!")
+        input("\nTekan ENTER untuk kembali...")
+        return
+
+    try:
+        data = base64.b64decode(
+            ciphertext.encode("ascii"),
+            altchars=b"-_",
+            validate=True
+        )
+
+        salt = data[:16]
+        token = data[16:]
+
+        if len(salt) != 16 or not token:
+            raise ValueError("Format ciphertext tidak valid.")
+
+        kunci = buat_kunci(password, salt)
+
+        pesan_asli = Fernet(kunci).decrypt(token)
+
+        plaintext = pesan_asli.decode("utf-8")
+
+        print("========== DEKRIPSI BERHASIL! ==========")
+        print("\nPesan Asli:")
+        print(plaintext)
+
+    except InvalidToken:
+        print("\nDekripsi gagal!")
+        print("Password salah atau ciphertext telah diubah.")
+
+    except (ValueError, binascii.Error, UnicodeEncodeError):
+        print("\nFormat ciphertext tidak valid!")
+
     input("\nTekan ENTER untuk kembali...")
-    menu_utama()
+
 
 def buat_kunci(password, salt):
     kdf = PBKDF2HMAC(
